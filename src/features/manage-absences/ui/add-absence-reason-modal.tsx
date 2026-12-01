@@ -5,6 +5,7 @@ import { parseDate } from "@/shared/utils/pare-date";
 import { toast } from "@cher1shrxd/toast";
 import { Button, DatePicker, Dropdown, type DropdownItem, modal } from "@beep-ds/ui";
 import { useState } from "react";
+import { useCloseAllOnHeaderClose } from "@/shared/hooks/use-close-all-on-header-close";
 import { useGetAbsenceReason } from "../hooks/use-get-absence-reason";
 import {
   getCreateAbsenceToastState,
@@ -25,6 +26,7 @@ const AddAbsenceReasonModal = ({ selectedStudents, targetStudents, onAdded }: Pr
   const [startAt, setStartAt] = useState<Date>(new Date());
   const [endAt, setEndAt] = useState<Date>(new Date());
   const [isPending, setIsPending] = useState(false);
+  const rootRef = useCloseAllOnHeaderClose<HTMLDivElement>();
 
   const handleStartAtChange = (date: Date) => {
     setStartAt(date);
@@ -115,7 +117,7 @@ const AddAbsenceReasonModal = ({ selectedStudents, targetStudents, onAdded }: Pr
   };
 
   return (
-    <div className="w-full flex flex-col gap-5">
+    <div ref={rootRef} className="w-full flex flex-col gap-5">
       <div className="w-full flex flex-col gap-0.5 items-start">
         <span className="text-caption1 text-static-black">외박 사유</span>
         <Dropdown
@@ -148,7 +150,7 @@ const AddAbsenceReasonModal = ({ selectedStudents, targetStudents, onAdded }: Pr
           onClick={() => modal.close()}
           style={{ flex: 1 }}
         >
-          취소
+          뒤로 가기
         </Button>
         <Button
           buttonSize="large"
