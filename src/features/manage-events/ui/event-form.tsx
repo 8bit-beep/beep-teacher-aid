@@ -1,5 +1,6 @@
 import { Button, Checkbox, TextInput } from "@beep-ds/ui";
 import { useGetCheckpoints } from "@/entities/checkpoints/queries";
+import { usePrefetchAllStudents } from "@/entities/students/queries";
 import type { EventDetail } from "@/entities/events/types";
 import { useSearch } from "@/entities/students/hooks/use-search";
 import GradeAccordion from "@/entities/students/ui/grade-accordion";
@@ -17,6 +18,7 @@ interface Props {
 }
 
 const EventForm = ({ date, detail, onDone, onCancel }: Props) => {
+  usePrefetchAllStudents();
   const checkpoints = useGetCheckpoints().data.data;
   const { query, onChange, result } = useSearch();
   const {
