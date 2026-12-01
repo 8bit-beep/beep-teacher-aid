@@ -154,3 +154,17 @@ body > div[style*="z-index: 100000"] > ul {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+
+/* 스크롤 컨테이너(.safe-area-bottom-gap) 하단에 붙는 플로팅 액션 바.
+   컨테이너의 하단 패딩만큼 음수 bottom으로 끌어내려 화면 끝에 붙이고,
+   같은 양을 자체 패딩으로 채워 safe-area 위에 버튼이 오게 한다. */
+.floating-action-bar {
+  --floating-action-bar-gap: calc(
+    max(var(--native-safe-area-bottom), env(safe-area-inset-bottom, 0px)) + 16px
+  );
+  position: sticky;
+  bottom: calc(-1 * var(--floating-action-bar-gap));
+  z-index: 10;
+  margin-block-end: calc(-1 * var(--floating-action-bar-gap));
+  padding-block: 12px var(--floating-action-bar-gap);
+}

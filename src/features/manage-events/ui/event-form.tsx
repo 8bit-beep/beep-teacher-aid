@@ -120,7 +120,7 @@ const EventForm = ({ date, detail, onDone, onCancel }: Props) => {
 
       <div className="flex-1" />
 
-      <div className="w-full flex items-center gap-2">
+      <div className="floating-action-bar -mx-4 px-4 bg-static-white border-t border-greyscale-20 flex items-center gap-2">
         {detail && (
           <Button buttonSize="medium" buttonType="ghost" onClick={onCancel} style={{ flex: 1 }}>
             취소
