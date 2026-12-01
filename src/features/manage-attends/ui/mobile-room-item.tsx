@@ -29,34 +29,42 @@ const MobileRoomItem = ({ data, approvedAt, approvedTeacher }: Props) => {
 
   return (
     <div
-      className="w-full flex flex-col border-b border-greyscale-20 active:bg-greyscale-10 cursor-pointer px-3 py-3 gap-2.5"
+      role="button"
+      tabIndex={0}
+      className="w-full min-h-15 flex items-center gap-3 border-b border-greyscale-20 active:bg-greyscale-10 cursor-pointer px-3 py-3"
       onClick={toggleOpen}
+      onKeyDown={e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleOpen();
+        }
+      }}
     >
-      <div className="w-full min-h-6 flex items-center gap-2">
-        <p className="w-[38%] shrink-0 text-body text-static-black truncate">{label}</p>
+      <div className="flex-1 min-w-0 flex flex-col gap-1">
+        <p className="text-body text-static-black truncate">{label}</p>
         {showApprovedInfo ? (
-          <div className="flex-1 min-w-0 flex items-center gap-2 text-caption1 text-static-black">
-            <p className="flex-1 min-w-0 truncate">{approvedTeacher}</p>
-            <p className="flex-1 min-w-0 truncate">{approvedAt}</p>
-          </div>
+          <p className="text-caption1 text-greyscale-70 truncate">
+            {approvedTeacher} · {approvedAt}
+          </p>
         ) : (
-          <p className="flex-1 min-w-0 text-[13px] font-medium leading-tight text-blue-light break-keep">
+          <p className="text-[13px] font-medium leading-tight text-blue-light break-keep">
             {stats}
           </p>
         )}
-        <ChevronIcon size={16} className="shrink-0 text-static-black" rotate={-90} />
       </div>
-      <Button
-        style={{ width: "100%" }}
-        buttonSize="small"
-        buttonType={isApproved ? "danger" : "primary"}
-        onClick={e => {
-          e.stopPropagation();
-          toggleApproval();
-        }}
-      >
-        {isApproved ? "승인취소" : "승인하기"}
-      </Button>
+      <div className="shrink-0" onClick={e => e.stopPropagation()}>
+        <Button
+          buttonSize="small"
+          buttonType={isApproved ? "danger" : "primary"}
+          onClick={e => {
+            e.stopPropagation();
+            toggleApproval();
+          }}
+        >
+          {isApproved ? "승인취소" : "승인하기"}
+        </Button>
+      </div>
+      <ChevronIcon size={16} className="shrink-0 text-static-black" rotate={-90} />
     </div>
   );
 };
