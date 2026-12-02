@@ -9,6 +9,7 @@ import { ModalProvider } from "@beep-ds/ui";
 import { ToastContainer } from "@cher1shrxd/toast";
 import { AuthProvider, useAuthState } from "@/features/auth";
 import { TAB_PATHS } from "@/shared/config/tabs";
+import { installDropdownScrollContainment } from "@/shared/lib/contain-dropdown-scroll";
 import { queryClient } from "@/shared/lib/query-refresh";
 import { createScrollCollapse } from "@/shared/lib/scroll-collapse";
 import { useHeaderStore } from "@/shared/stores/header";
@@ -97,6 +98,8 @@ function AppShell() {
 }
 
 function App() {
+  useEffect(() => installDropdownScrollContainment(), []);
+
   return (
     <BridgeProvider>
       <SafeAreaProvider>

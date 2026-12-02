@@ -2,6 +2,7 @@ import { Button, DatePicker, Dropdown, modal } from "@beep-ds/ui";
 import { useCreateAbsence } from "../hooks/use-create-absence";
 import { useAbsenceConflictStatus } from "../hooks/use-absence-conflict-status";
 import { CloseIcon } from "@/shared/icons/close-icon";
+import { useCloseAllOnHeaderClose } from "@/shared/hooks/use-close-all-on-header-close";
 import SelectStudentsModal from "@/entities/students/ui/select-students-modal";
 
 interface Props {
@@ -40,10 +41,11 @@ const CreateAbsenceModal = ({ initialSelectedStudents, initialPhase }: Props) =>
   const getLockedStatusName = useAbsenceConflictStatus(drafts, {
     requireAll: true,
   });
+  const rootRef = useCloseAllOnHeaderClose<HTMLDivElement>();
 
   if (phase === "add") {
     return (
-      <div className="w-full flex flex-col gap-5">
+      <div ref={rootRef} className="w-full flex flex-col gap-5">
         <div className="w-full flex flex-col gap-0.5 items-start">
           <span className="text-caption1 text-static-black">외박 사유</span>
           <Dropdown
@@ -79,7 +81,7 @@ const CreateAbsenceModal = ({ initialSelectedStudents, initialPhase }: Props) =>
               setPhase("list");
             }}
           >
-            취소
+            뒤로 가기
           </Button>
           <Button
             buttonSize="large"
@@ -96,7 +98,7 @@ const CreateAbsenceModal = ({ initialSelectedStudents, initialPhase }: Props) =>
   }
 
   return (
-    <div className="w-full flex flex-col gap-5">
+    <div ref={rootRef} className="w-full flex flex-col gap-5">
       {drafts.length > 0 && (
         <div className="w-full flex flex-col gap-2">
           {drafts.map(draft => (
