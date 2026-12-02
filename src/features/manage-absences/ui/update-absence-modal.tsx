@@ -27,9 +27,28 @@ interface Props {
   data: Absence[];
 }
 
+// "YYYY-MM-DD" 같은 문자열을 실제 날짜 값으로 비교한다. 파싱 실패 시 맨 뒤로 보낸다.
+const toTime = (date: string) => {
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(date);
+  const time = match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).getTime()
+    : new Date(date).getTime();
+  return Number.isNaN(time) ? Number.POSITIVE_INFINITY : time;
+};
+
+// 시작일 → 종료일 → 등록순(absenceId, 없으면 맨 뒤) 오름차순. 그래도 같으면 기존 순서 유지(stable sort).
+const compareAbsences = (a: Absence, b: Absence) => {
+  const byStart = toTime(a.startDate) - toTime(b.startDate);
+  if (byStart) return byStart;
+  const byEnd = toTime(a.endDate) - toTime(b.endDate);
+  if (byEnd) return byEnd;
+  return (a.absenceId ?? Number.MAX_SAFE_INTEGER) - (b.absenceId ?? Number.MAX_SAFE_INTEGER);
+};
+
 const UpdateAbsenceModal = ({ data }: Props) => {
   const { nameById } = useGetAbsenceReason();
   const [absences, setAbsences] = useState<Absence[]>(data);
+  const sortedAbsences = useMemo(() => absences.toSorted(compareAbsences), [absences]);
   const allTargetStudents = useMemo(
     () => absences.flatMap(absence => absence.targetStudents),
     [absences]
@@ -107,7 +126,7 @@ const UpdateAbsenceModal = ({ data }: Props) => {
   return (
     <div className="w-full flex flex-col gap-5">
       <div className="w-full flex flex-col gap-2">
-        {absences.map((absence, index) => {
+        {sortedAbsences.map((absence, index) => {
           const typeName = nameById.get(absence.typeId) ?? "기타";
           const isReadOnly = absence.absenceId === null || absence.source === "ATTENDANCE";
           const absenceKey =
