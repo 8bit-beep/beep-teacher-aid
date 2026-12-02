@@ -7,6 +7,8 @@ interface Props {
   /** 기본은 닫기(✕). 폼처럼 이전 단계로 돌아갈 때는 다른 아이콘을 넘긴다. */
   icon?: ReactNode;
   backLabel?: string;
+  /** 제목 오른쪽에 둘 보조 버튼(예: 새로고침). */
+  action?: ReactNode;
 }
 
 /**
@@ -14,7 +16,7 @@ interface Props {
  * aid-kit StackScreen은 `position: fixed; inset: 0`이라 메인 헤더와 safe area를 무시하므로,
  * safe area만큼 내려온 뒤 메인 헤더와 같은 높이·배경의 바를 둔다.
  */
-const StackHeader = ({ title, onBack, icon = <CloseIcon />, backLabel = "닫기" }: Props) => {
+const StackHeader = ({ title, onBack, icon = <CloseIcon />, backLabel = "닫기", action }: Props) => {
   return (
     <header className="safe-area-top w-full shrink-0 bg-greyscale-10">
       <div className="w-full flex items-center justify-between gap-4 py-6 px-4">
@@ -29,7 +31,8 @@ const StackHeader = ({ title, onBack, icon = <CloseIcon />, backLabel = "닫기"
         >
           {icon}
         </button>
-        <h1 className="min-w-0 text-accent text-static-black truncate">{title}</h1>
+        <h1 className="min-w-0 flex-1 text-accent text-static-black truncate text-right">{title}</h1>
+        {action}
       </div>
     </header>
   );
