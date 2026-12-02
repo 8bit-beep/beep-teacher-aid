@@ -10,6 +10,7 @@ import { useBatchUpdateAttendance } from "../hooks/use-batch-update-attendance";
 import StackHeader from "@/widgets/stack-header/ui/stack-header";
 import AttendanceItem from "./attendance-item";
 import BatchChangeBar from "./batch-change-bar";
+import RefreshButton from "./refresh-button";
 
 interface Props {
   room: Room;
@@ -56,6 +57,7 @@ const ManageAttendance = ({ room }: Props) => {
             : room.name
         }
         onBack={triggerClose}
+        action={<RefreshButton />}
       />
       <div className="w-full flex justify-between items-center gap-3 px-4">
         <p className="min-w-0 text-blue-light text-body break-keep">
