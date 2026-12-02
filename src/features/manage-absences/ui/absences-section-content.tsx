@@ -44,7 +44,11 @@ const AbsencesSectionContent = ({ allData, todayData }: Props) => {
       }
     >
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain xl:px-10">
-        <AbsencesDropdownTable data={selected === "all" ? allData : todayData} allData={allData} />
+        <AbsencesDropdownTable
+          data={selected === "all" ? allData : todayData}
+          allData={allData}
+          sortBy={selected === "all" ? "startDate" : "studentNum"}
+        />
       </div>
     </Section>
   );

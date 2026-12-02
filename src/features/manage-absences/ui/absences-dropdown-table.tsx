@@ -9,6 +9,8 @@ import { useGetAbsenceReason } from "../hooks/use-get-absence-reason";
 interface Props {
   data: Absence[] | { content?: Absence[] } | null | undefined;
   allData?: Absence[] | { content?: Absence[] } | null | undefined;
+  // "startDate": 외박 시작일(가장 이른 일정) 오름차순 후 학번 순, "studentNum": 학번 오름차순
+  sortBy?: "studentNum" | "startDate";
 }
 
 interface AbsenceRow {
@@ -17,6 +19,7 @@ interface AbsenceRow {
   attendTypeName: string;
   studentNum: string;
   studentName: string;
+  sortStartDate: string;
 }
 
 interface AbsenceGroup {
@@ -38,7 +41,14 @@ const toAbsenceArray = (value: Props["data"]): Absence[] => {
   return [];
 };
 
-const AbsencesDropdownTable = ({ data, allData = data }: Props) => {
+const getEarliestStartDate = (absences: Absence[]) =>
+  absences.reduce<string>(
+    (earliest, absence) =>
+      earliest === "" || absence.startDate < earliest ? absence.startDate : earliest,
+    ""
+  );
+
+const AbsencesDropdownTable = ({ data, allData = data, sortBy = "studentNum" }: Props) => {
   const { nameById } = useGetAbsenceReason();
   const safeData = toAbsenceArray(data);
   const safeAllData = toAbsenceArray(allData);
@@ -72,6 +82,33 @@ const AbsencesDropdownTable = ({ data, allData = data }: Props) => {
       });
     });
 
+    const startDateByRowKey = new Map<string, string>();
+
+    safeData.forEach(absence => {
+      absence.targetStudents.forEach(student => {
+        const studentId = student.info?.id;
+
+        if (!studentId) {
+          return;
+        }
+
+        const key = getStudentTypeKey(getTypeName(absence), studentId);
+        const current = startDateByRowKey.get(key);
+
+        if (!current || absence.startDate < current) {
+          startDateByRowKey.set(key, absence.startDate);
+        }
+      });
+    });
+
+    const compareRows = (a: AbsenceRow, b: AbsenceRow) => {
+      if (sortBy === "startDate" && a.sortStartDate !== b.sortStartDate) {
+        return a.sortStartDate.localeCompare(b.sortStartDate);
+      }
+
+      return a.studentNum.localeCompare(b.studentNum);
+    };
+
     safeData.forEach(absence => {
       const attendTypeName = getTypeName(absence);
       const current = grouped.get(attendTypeName) ?? [];
@@ -89,12 +126,15 @@ const AbsencesDropdownTable = ({ data, allData = data }: Props) => {
           return;
         }
 
+        const absences = Array.from(absencesByStudentType.get(rowKey)?.values() ?? []);
+
         current.push({
           rowKey,
-          absences: Array.from(absencesByStudentType.get(rowKey)?.values() ?? []),
+          absences,
           attendTypeName,
           studentNum: studentCode(student.info.grade, student.info.classNumber, student.info.num),
           studentName: student.name,
+          sortStartDate: startDateByRowKey.get(rowKey) ?? getEarliestStartDate(absences),
         });
       });
 
@@ -106,7 +146,7 @@ const AbsencesDropdownTable = ({ data, allData = data }: Props) => {
     return Array.from(grouped.entries())
       .map(([label, items]) => ({
         label,
-        items,
+        items: [...items].sort(compareRows),
       }))
       .sort((a, b) => {
         const aIndex = GROUP_ORDER.indexOf(a.label);
@@ -126,7 +166,7 @@ const AbsencesDropdownTable = ({ data, allData = data }: Props) => {
 
         return aIndex - bIndex;
       });
-  }, [nameById, safeAllData, safeData]);
+  }, [nameById, safeAllData, safeData, sortBy]);
 
   return (
     <DropdownTable
